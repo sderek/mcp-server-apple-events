@@ -120,7 +120,7 @@ export const TOOLS: Tool[] = [
           type: 'array',
           items: { type: 'string' },
           description:
-            'Tags to set on the reminder (for create). Replaces any existing tags. Example: ["work", "urgent"]',
+            'Tags to set on the reminder (create or update). Replaces ALL existing tags. For incremental changes on update, use addTags / removeTags instead. Example: ["work", "urgent"]',
         },
         addTags: {
           type: 'array',
@@ -173,7 +173,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'calendar_events',
     description:
-      'Manages calendar events (time blocks). Supports reading, creating, updating, and deleting events. URL, structured-location, all-day toggle, availability, alarms, and recurrence rules are read-only via this tool; configure them in Calendar.app. All-day events are inferred from the date format ("YYYY-MM-DD" without a time component).',
+      'Manages calendar events (time blocks). Supports reading, creating, updating, and deleting events. URL, structured-location, all-day toggle, availability, and recurrence rules are read-only via this tool; configure them in Calendar.app. Simple minutes-before alerts can be set via alarmMinutesBefore; absolute/location/other alarm types remain read-only. All-day events are inferred from the date format ("YYYY-MM-DD" without a time component).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -213,11 +213,15 @@ export const TOOLS: Tool[] = [
           description: 'Location text for the event.',
         },
         alarmMinutesBefore: {
-          type: 'integer',
-          minimum: 0,
-          maximum: 40320,
+          type: 'array',
+          items: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 40320,
+          },
+          maxItems: 2,
           description:
-            'Optional alert offset in minutes before the event start (e.g. 120 = 2 hours before, 1440 = 1 day before). Applies to create and update; on update it replaces any existing alarms. Omit for no alert.',
+            'Optional list of alert offsets in minutes before the event start. Up to 2 alarms supported (e.g. [30, 1440] = 30 min and 1 day before). Applies to create and update; on update it replaces any existing alarms. Omit or pass [] for no alerts.',
         },
         availability: {
           type: 'string',
@@ -229,7 +233,7 @@ export const TOOLS: Tool[] = [
           type: 'string',
           enum: ['this-event', 'future-events'],
           description:
-            'Scope for changes to recurring events: this-event or future-events.',
+            'DELETE-ONLY. For a recurring event, chooses which occurrences to remove: this-event (only the single occurrence) or future-events (that occurrence and all later ones). Ignored by create/update, which always act on the single occurrence. No effect on non-recurring events.',
         },
         targetCalendar: {
           type: 'string',
