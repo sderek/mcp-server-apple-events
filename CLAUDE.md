@@ -2,6 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Fork Policy (MANDATORY)
+
+This is a **fork** of `FradSer/mcp-server-apple-events`. All work stays in this
+fork.
+
+- **Never open, target, or merge a pull request against the upstream
+  `FradSer/mcp-server-apple-events` repo.** Every PR's base must be
+  `sderek/mcp-server-apple-events` (this fork).
+- `gh pr create` defaults the base to the **parent (upstream) repo** for forks.
+  Always pass `--repo sderek/mcp-server-apple-events` (and `--base main`)
+  explicitly so the PR is created here, not upstream.
+- `git push` targets `origin` (this fork). Do **not** push to `upstream`.
+- If a PR is ever accidentally opened against `FradSer/...`, close it
+  immediately and recreate it against this fork.
+
 ## Commands
 
 ```bash
